@@ -19,3 +19,25 @@ TrueTailor_CV_summary_*.md
 Thumbs.db
 desktop.ini
 .env.local
+
+# Internal files, removed from the site on 23/12/2026. They stay on this computer.
+env.local
+chosen.html
+css_check.js
+doctor.js
+parse_probe.js
+parsecheck.js
+run_tests.bat
+test_app.js
+test_integration.js
+test_mutants.py
+test_wav.js
+test_wav_verify.py
+xss-regression.test.js
+Add-SRI.ps1
+gemini-code-1786263011937.bat
+README_v39.md
+truetailor-cv-dev-SKILL_1.md
+og-image.png.local-backup
+og-image.png.local.backup2
+og-image.png1

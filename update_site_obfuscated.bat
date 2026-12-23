@@ -81,6 +81,30 @@ if errorlevel 1 (
 rem --- 5. Git Stage & Commit ---
 echo.
 echo [2/4] Staging files for Git...
+rem Internal files: stop publishing them. They stay on this computer (--cached),
+rem and .gitignore keeps them out from now on. Harmless when already removed.
+git rm --cached -q --ignore-unmatch -- "env.local"
+git rm --cached -q --ignore-unmatch -- "chosen.html"
+git rm --cached -q --ignore-unmatch -- "css_check.js"
+git rm --cached -q --ignore-unmatch -- "doctor.js"
+git rm --cached -q --ignore-unmatch -- "parse_probe.js"
+git rm --cached -q --ignore-unmatch -- "parsecheck.js"
+git rm --cached -q --ignore-unmatch -- "run_tests.bat"
+git rm --cached -q --ignore-unmatch -- "test_app.js"
+git rm --cached -q --ignore-unmatch -- "test_integration.js"
+git rm --cached -q --ignore-unmatch -- "test_mutants.py"
+git rm --cached -q --ignore-unmatch -- "test_wav.js"
+git rm --cached -q --ignore-unmatch -- "test_wav_verify.py"
+git rm --cached -q --ignore-unmatch -- "xss-regression.test.js"
+git rm --cached -q --ignore-unmatch -- "Add-SRI.ps1"
+git rm --cached -q --ignore-unmatch -- "gemini-code-1786263011937.bat"
+git rm --cached -q --ignore-unmatch -- "README_v39.md"
+git rm --cached -q --ignore-unmatch -- "TrueTailor_CV_Project_Dossier.md"
+git rm --cached -q --ignore-unmatch -- "TrueTailor_CV_Project_Instructions.md"
+git rm --cached -q --ignore-unmatch -- "truetailor-cv-dev-SKILL_1.md"
+git rm --cached -q --ignore-unmatch -- "og-image.png.local-backup"
+git rm --cached -q --ignore-unmatch -- "og-image.png.local.backup2"
+git rm --cached -q --ignore-unmatch -- "og-image.png1"
 git add .
 if errorlevel 1 (
   echo [ERROR] git add failed.
