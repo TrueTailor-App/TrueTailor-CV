@@ -12,6 +12,57 @@ if (!inputFile || !fs.existsSync(inputFile)) {
 let htmlContent = fs.readFileSync(inputFile, 'utf8');
 
 // ---------------------------------------------------------------------------
+// 0. HTML comments (23/12/2026)
+//
+// The scripts were obfuscated while the HTML comments around them shipped as
+// written: about 295,000 characters, the whole version history and internal
+// notes included, readable with "view source". They are removed from the BUILT
+// file only; the source HTML keeps every one of them.
+//
+// The copyright banner stays, always: the Terms forbid removing it, so the
+// build must not either. If it is not found, the build stops.
+//
+// This walks the file instead of using one regex, because "<!--" inside a
+// script or a style is not a comment, and "<script>" inside a comment is not a
+// script. Whichever opens first owns the text up to its own closing.
+// ---------------------------------------------------------------------------
+function stripHtmlComments(html) {
+  const opener = /<!--|<(script|style|textarea)\b[^>]*>/gi;
+  let out = '';
+  let pos = 0;
+  let removed = 0;
+  let kept = 0;
+  let m;
+  while ((m = opener.exec(html))) {
+    if (m[1]) {
+      const closer = new RegExp('</' + m[1] + '\\s*>', 'gi');
+      closer.lastIndex = opener.lastIndex;
+      const c = closer.exec(html);
+      if (!c) break;                       // unclosed: leave the rest untouched
+      opener.lastIndex = closer.lastIndex;
+      continue;
+    }
+    const end = html.indexOf('-->', m.index + 4);
+    if (end < 0) break;
+    const comment = html.slice(m.index, end + 3);
+    opener.lastIndex = end + 3;
+    if (!kept && /Copyright \(c\)/i.test(comment)) { kept++; continue; }
+    out += html.slice(pos, m.index);
+    pos = end + 3;
+    removed += comment.length;
+  }
+  return { html: out + html.slice(pos), removed: removed, kept: kept };
+}
+
+const stripped = stripHtmlComments(htmlContent);
+if (stripped.kept !== 1) {
+  console.error('Error: the copyright banner comment was not found in the input HTML.');
+  console.error('       Refusing to build a public file without it.');
+  process.exit(1);
+}
+htmlContent = stripped.html;
+
+// ---------------------------------------------------------------------------
 // 1. CSP — VERIFIED, NO LONGER DUPLICATED HERE
 //
 // This file used to carry its own full copy of the Content-Security-Policy and
@@ -145,6 +196,7 @@ if (!injected) {
 }
 
 fs.writeFileSync(outputFile, obfuscatedHtml, 'utf8');
+console.log('[OK] ' + stripped.removed + ' characters of HTML comments removed, copyright banner kept.');
 console.log('[OK] CSP verified (single source of truth: the HTML file).');
 console.log('[OK] Security code injected into the first inline script block.');
 console.log('[OK] ' + obfuscatedCount + ' script block(s) obfuscated' +
